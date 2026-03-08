@@ -47,9 +47,27 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Record deploy start time
+        id: deploy-start
+        run: echo "started_at=$(date +%s)" >> "$GITHUB_OUTPUT"
+
       - name: Deploy to Cloudflare Workers
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npm run deploy
+
+      - name: Send deployment to Datadog DORA
+        env:
+          DD_API_KEY: ${{ secrets.DD_API_KEY }}
+          DD_SITE: ${{ secrets.DD_SITE || 'datadoghq.com' }}
+        run: |
+          npx @datadog/datadog-ci dora deployment \
+            --service cf-worker-ci-cd-demo \
+            --env prod \
+            --started-at ${{ steps.deploy-start.outputs.started_at }} \
+            --finished-at $(date +%s) \
+            --git-repository-url "https://github.com/${{ github.repository }}" \
+            --git-commit-sha ${{ github.sha }} \
+            --version ${{ github.sha }}
 
