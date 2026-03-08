@@ -22,7 +22,7 @@ export function handleRequest(request: Request): Response {
 
   return json(
     {
-      message: "Welcome! Please Use /health for a health check and /hello?name=YourName for a greeting."
+      message: "Welcome! Please use /health for a health check and /hello?name=YourName for a greeting."
     },
     { status: 404 }
   );

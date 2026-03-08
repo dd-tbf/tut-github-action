@@ -23,7 +23,7 @@ describe("worker routes", () => {
     const res = handleRequest(new Request("https://example.com/nope", { method: "GET" }));
     expect(res.status).toBe(404);
     await expect(readJson(res)).resolves.toEqual({
-      message: "Welcome! Use /health for a health check and /hello?name=YourName for a greeting."
+      message: "Welcome! Please use /health for a health check and /hello?name=YourName for a greeting."
     });
   });
 
